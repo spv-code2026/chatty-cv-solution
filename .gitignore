@@ -1,0 +1,8 @@
+*.tar.gz
+*.onnx
+*.pt
+*.npy
+*.parquet
+work/
+chatty-cv-test/data/
+__pycache__/

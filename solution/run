@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [ $# -lt 3 ]; then
+  echo "Usage: /solution/run <task> <in_dir> <out_path> [--variant av|v]" >&2
+  exit 2
+fi
+
+TASK="$1"
+IN_DIR="$2"
+OUT_PATH="$3"
+shift 3
+
+export HOME="${HOME:-/tmp}"
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-/tmp}"
+export PYTHONHASHSEED=0
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+export NUMEXPR_NUM_THREADS=1
+
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+
+case "$TASK" in
+  asd)
+    export OMP_NUM_THREADS=1
+    exec python3 "$ROOT/tasks/asd.py" "$IN_DIR" "$OUT_PATH" "$@"
+    ;;
+  age)
+    export OMP_NUM_THREADS=1
+    exec python3 "$ROOT/tasks/age.py" "$IN_DIR" "$OUT_PATH"
+    ;;
+  mood)
+    export OMP_NUM_THREADS=1
+    exec python3 "$ROOT/tasks/mood.py" "$IN_DIR" "$OUT_PATH"
+    ;;
+  gestures)
+    export OMP_NUM_THREADS=1
+    exec python3 "$ROOT/tasks/gestures.py" "$IN_DIR" "$OUT_PATH"
+    ;;
+  pose)
+    export OMP_NUM_THREADS=2
+    exec python3 "$ROOT/tasks/pose.py" "$IN_DIR" "$OUT_PATH"
+    ;;
+  notebook)
+    export OMP_NUM_THREADS=2
+    exec python3 "$ROOT/tasks/notebook.py" "$IN_DIR" "$OUT_PATH"
+    ;;
+  teach|lips)
+    exit 3
+    ;;
+  *)
+    echo "Unknown task: $TASK" >&2
+    exit 3
+    ;;
+esac
