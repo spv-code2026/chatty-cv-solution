@@ -84,3 +84,107 @@ Offline-проверка (--network none --read-only --tmpfs /tmp:size=2g) в li
 ## 4. Что ещё важно знать / Anything else
 - В образе отсутствуют torch, timm, sklearn, scipy.
 - Задачи teach и lips возвращают exit 3 и ничего не пишут в /out.
+
+---
+
+## 4. Итоговый прогон check_submission.py (runs/20261226-203425)
+
+Прогон выполнен на временном `linux/amd64` образе из того же `solution/Dockerfile` в изолированном режиме (`--network none --read-only --tmpfs /tmp:size=2g`). Сдаётся образ **`linux/arm64`** (`submission_bundle/solution.tar.gz`, 526 МБ).
+
+- `ranked: true`, `gate_failed: []`
+- `total`: **77.44** без отчёта (до **82.44** с отчётом)
+- Проверка «только прошлое» (`seed 851133467`): `asd_av` **1.000 из 1563**, `asd_v` **1.000 из 1563**
+- Разница с прогоном на сырых клипах (`asd_av`: 8.47 → 7.60, `mAP` 0.8506 → 0.8482; `asd_v`: 7.86 → 7.00, `stop delay p90` 0.60 → 0.80) вызвана перекодированием видео внутри `check_submission.py`. Пороги под `test` не подгонялись.
+
+### speed.json
+
+    {
+     "asd": 0.17501140660758366,
+     "age": 0.3398505238922878,
+     "mood": 0.31709792866977704,
+     "gestures": 0.19789737009223946,
+     "pose": 0.3997241774360116,
+     "notebook": 0.031854975093756364,
+     "teach": null,
+     "lips": null
+    }
+
+### Хвост log.txt
+
+    image chatty-cv-solution:amd64-chk, architecture amd64, this machine x86_64
+    ВНИМАНИЕ: образ не arm64 - на нашем Pi 5 он не запустится. Сдавать нужно linux/arm64.
+    seed проверки «только прошлое»: 851133467
+    [asd] перекодирую клипы (обычный прогон и проверка «только прошлое»)...
+    [asd] asd_av.csv прогон 1: 507.5 с из 2900.0 (x0.18), баллы 7.60
+    [asd] asd_av.csv проверка «только прошлое»: совпало 1.000 из 1563 строк - OK
+    [asd] asd_v.csv прогон 1: 274.9 с из 2900.0 (x0.09), баллы 7.00
+    [asd] asd_v.csv проверка «только прошлое»: совпало 1.000 из 1563 строк - OK
+    [age] age.csv прогон 1: 44.0 с из 129.5 (x0.34), баллы 7.56
+    [mood] mood.csv прогон 1: 13.3 с из 42.1 (x0.32), баллы 5.84
+    [gestures] gestures.csv прогон 1: 12.9 с из 65.0 (x0.20), баллы 9.06
+    [pose] pose.json прогон 1: 12.7 с из 31.8 (x0.40), баллы 9.33
+    [notebook] notebook.csv прогон 1: 10.2 с из 320.0 (x0.03), баллы 9.13
+    [teach] teach.csv: не сделано (код 3)
+    [lips] lips.csv: не сделано (код 3)
+    {
+     "ranked": true,
+     "gate_failed": [],
+     "parts_points": {
+      "asd": 7.238967161016371,
+      "age": 7.563409064228861,
+      "mood": 5.835663863350401,
+      "speed": 11.44652976784318,
+      "modules": 9.22759599297539,
+      "report": 0.0
+     },
+     "task_points": {
+      "asd_av": 7.595747827650085,
+      "asd_v": 7.00111338326056,
+      "age": 7.563409064228861,
+      "mood": 5.835663863350401,
+      "gestures": 9.05655644667872,
+      "pose": 9.328527320009377,
+      "notebook": 9.126664665941403,
+      "teach": null,
+      "lips": null
+     },
+     "speed_ratio": {
+      "asd": 0.17501140660758366,
+      "age": 0.3398505238922878,
+      "mood": 0.31709792866977704,
+      "gestures": 0.19789737009223946,
+      "pose": 0.3997241774360116,
+      "notebook": 0.031854975093756364,
+      "teach": null,
+      "lips": null
+     },
+     "total": 77.44
+    }
+    Итог без отчёта: 77.44 (отчёт добавляет до 5). Папка: runs/20261226-203425
+
+## 5. Примеры ошибок (конкретные id из test)
+
+### age (teen vs adult/child)
+- `002d213a31`: `teen` -> `adult` (race=Southeast Asian)
+- `003fd212c6`: `teen` -> `adult` (race=Southeast Asian)
+- `00622eb132`: `adult` -> `teen` (race=Southeast Asian)
+- `0076be89ca`: `adult` -> `teen` (race=East Asian)
+- `00983ebb16`: `adult` -> `teen` (race=Southeast Asian)
+- `00b99a7b93`: `teen` -> `adult` (race=Southeast Asian)
+
+### mood (calm->sad/angry, Asian)
+- `00466cf3ca`: `angry` -> `calm` (race=African American)
+- `0079588cdc`: `sad` -> `angry` (race=African American)
+- `0158cd10b6`: `sad` -> `angry` (race=Caucasian)
+- `0239bd04f1`: `angry` -> `calm` (race=Asian)
+- `0323861770`: `calm` -> `happy` (race=Caucasian)
+- `033c66200d`: `angry` -> `calm` (race=Caucasian)
+
+### gestures
+- `101d15b4b5`: `peace` -> `one`
+- `201adbf815`: `ok` -> `no_gesture`
+- `281382ff6f`: `peace` -> `ok`
+- `2d9b9bfd5c`: `no_gesture` -> `like`
+- `2f896b9913`: `point` -> `no_gesture`
+- `361a4cf265`: `one` -> `like`
+
